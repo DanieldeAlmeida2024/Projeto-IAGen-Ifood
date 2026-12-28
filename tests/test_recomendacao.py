@@ -10,6 +10,12 @@ class TestesRecomendacao(unittest.TestCase):
         self.arquivo.write_text('user_id,item_id,order_count\n1,10,5\n1,11,2\n2,12,8\n3,13,7\n', encoding='utf-8')
     def tearDown(self): self.tmp.cleanup()
 
+    def test_recomenda_mesmos_itens_com_leitura_em_fluxo(self):
+        dados = carregar_interacoes(self.arquivo)
+        esperado = recomendar(dados, 1)
+        self.assertTrue(esperado)
+        self.assertEqual(esperado, recomendar(iter(dados), 1))
+
     def test_booleanos_nao_sao_ids_ou_limites(self):
         dados = carregar_interacoes(self.arquivo)
         for usuario, limite in [(True, 5), (False, 5), (1, True), (1, False)]:

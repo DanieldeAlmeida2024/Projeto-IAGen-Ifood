@@ -31,11 +31,13 @@ def recomendar(interacoes, usuario, limite=5):
         raise ValueError('Informe usuário inteiro positivo')
     if type(limite) is not int or not 1 <= limite <= 100:
         raise ValueError('Limite deve estar entre 1 e 100')
-    consumidos = {item for dono, item, quantidade in interacoes if dono == usuario and quantidade > 0}
+    consumidos = set()
     pontuacao = Counter()
-    for _, item, quantidade in interacoes:
+    for dono, item, quantidade in interacoes:
         if quantidade > 0:
             pontuacao[item] += quantidade
+            if dono == usuario:
+                consumidos.add(item)
     itens = [(item, total) for item, total in pontuacao.items() if item not in consumidos]
     itens.sort(key=lambda x: (-x[1], x[0]))
     return [{'item_id': item, 'pontuacao': total} for item, total in itens[:limite]]
