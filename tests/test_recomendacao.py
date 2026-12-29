@@ -10,6 +10,18 @@ class TestesRecomendacao(unittest.TestCase):
         self.arquivo.write_text('user_id,item_id,order_count\n1,10,5\n1,11,2\n2,12,8\n3,13,7\n', encoding='utf-8')
     def tearDown(self): self.tmp.cleanup()
 
+    def test_rejeita_mesma_coluna_obrigatoria_duas_vezes(self):
+        for coluna in ("user_id", "item_id", "order_count"):
+            self.arquivo.write_text(
+                f"user_id,item_id,order_count,{coluna}\n1,2,4,98\n", encoding="utf-8"
+            )
+            with self.subTest(coluna=coluna), self.assertRaisesRegex(ValueError, coluna):
+                carregar_interacoes(self.arquivo)
+
+    def test_aceita_coluna_auxiliar_antes_das_obrigatorias(self):
+        self.arquivo.write_text("nota,item_id,user_id,order_count\nx,2,1,4\n", encoding="utf-8-sig")
+        self.assertEqual([(1, 2, 4)], carregar_interacoes(self.arquivo))
+
     def test_recomenda_mesmos_itens_com_leitura_em_fluxo(self):
         dados = carregar_interacoes(self.arquivo)
         esperado = recomendar(dados, 1)

@@ -3,14 +3,13 @@ import csv
 from collections import Counter
 from pathlib import Path
 
-COLUNAS = {'user_id', 'item_id', 'order_count'}
+from src.cabecalho import COLUNAS, validar_cabecalho
 
 def carregar_interacoes(caminho):
     arquivo = Path(caminho)
     with arquivo.open('r', encoding='utf-8-sig', newline='') as entrada:
         leitor = csv.DictReader(entrada)
-        if not leitor.fieldnames or not COLUNAS.issubset(set(leitor.fieldnames)):
-            raise ValueError('CSV sem colunas user_id, item_id e order_count')
+        validar_cabecalho(leitor.fieldnames)
         resultado = []
         for numero, linha in enumerate(leitor, start=2):
             if all((linha.get(coluna) or '').strip() == coluna for coluna in COLUNAS):

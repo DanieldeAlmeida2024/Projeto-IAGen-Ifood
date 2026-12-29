@@ -22,7 +22,7 @@ python principal.py --usuario 999 --quantidade 5
 python principal.py --avaliar --quantidade 5
 ```
 
-O arquivo de dados é `src/data/ifood_sim_data.csv`. A opção `--arquivo` permite selecionar outro CSV compatível.
+O arquivo de dados é `src/data/ifood_sim_data.csv`. A opção `--arquivo` permite selecionar outro CSV compatível. Para popularidade e SVD, `user_id`, `item_id` e `order_count` devem aparecer uma vez cada no cabeçalho. Colunas adicionais são permitidas. Uma repetição da linha de cabeçalho entre lotes continua sendo ignorada.
 
 ## Avaliar os modelos
 
