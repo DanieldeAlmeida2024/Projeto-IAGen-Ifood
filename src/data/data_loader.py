@@ -1,15 +1,16 @@
 """Carregador de interações sintéticas para treino SVD e avaliação offline."""
+import csv
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 import pandas as pd
 from scipy.sparse import csr_matrix
 
+from src.cabecalho import COLUNAS as COLUMNS, validar_cabecalho
 from .interfaces import IDataLoader
 
 
 DEFAULT_DATA = Path(__file__).resolve().parent / "ifood_sim_data.csv"
-COLUMNS = ("user_id", "item_id", "order_count")
 MAX_INT64 = (1 << 63) - 1
 
 
@@ -41,9 +42,11 @@ class DataLoader(IDataLoader):
         A amostra legada contém cabeçalhos repetidos; removê-los explicitamente,
         sem tolerar texto arbitrário ou negativos em linhas de interação.
         """
-        frame = pd.read_csv(source_path, dtype=str, encoding="utf-8-sig")
-        if not set(COLUMNS).issubset(frame.columns):
-            raise ValueError("CSV deve conter user_id, item_id e order_count")
+        with Path(source_path).open(encoding="utf-8-sig", newline="") as arquivo:
+            # O pandas renomeia colunas repetidas antes de expor frame.columns.
+            validar_cabecalho(next(csv.reader(arquivo), None))
+            arquivo.seek(0)
+            frame = pd.read_csv(arquivo, dtype=str)
         frame = frame.loc[:, list(COLUMNS)]
         repeated = (
             frame["user_id"].eq("user_id")

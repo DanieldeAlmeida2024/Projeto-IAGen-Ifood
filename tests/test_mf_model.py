@@ -25,6 +25,12 @@ class DataLoaderAndSVDTests(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def test_coluna_duplicada_nao_pode_ser_renomeada_pelo_pandas(self):
+        self.path.write_text("user_id,item_id,order_count,order_count\n1,2,4,98\n",
+                             encoding="utf-8-sig")
+        with self.assertRaisesRegex(ValueError, "order_count"):
+            self.loader.load_raw_data(self.path)
+
     def test_duplicated_header_and_aggregation(self):
         df = self.loader.load_raw_data(self.path)
         self.assertEqual(4, len(df))

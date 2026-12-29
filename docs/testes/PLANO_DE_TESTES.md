@@ -154,3 +154,7 @@ As regressões estão em `tests/test_recomendacao.py`, `tests/test_evaluation.py
 ### REC-26 — limites do carregador SVD
 
 Os testes em `tests/test_mf_model.py` exercitam IDs adjacentes acima de 2⁵³, a soma exata até o maior `int64` e a rejeição de IDs, contagens ou somas fora da faixa. A soma de valores válidos do mesmo par usuário/item também deve ser rejeitada se exceder o limite.
+
+### REC-27 — colunas ambíguas na entrada
+
+O cabeçalho `user_id,item_id,order_count,order_count` com a linha `1,2,4,98` levava a popularidade a usar 98 e o SVD a usar 4. Ambos devem rejeitar o arquivo e identificar `order_count`. Os casos em `tests/test_recomendacao.py` e `tests/test_mf_model.py` também distinguem essa ambiguidade de um cabeçalho repetido entre lotes.
